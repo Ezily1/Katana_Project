@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -10,14 +10,14 @@ namespace KatanaGame.EditorTools
     /// <summary>
     /// Menü: Katana > ...
     /// 1) Katmanları kurar (Ground, OneWay, Player, Enemy)
-    /// 2) Geçici karolar + oyuncu + mankenler + Pixel Perfect kamera ile bir test sahnesi oluşturur.
-    /// Kendi tileset'ini hazırlayınca bu sahnedeki Tilemap'lere boyaman yeterli.
+    /// 2) BuildScene: oyuncu + mankenler + Pixel Perfect kamera + çıkış kapısıyla bir level sahnesi kurar.
+    ///    Zemin, Assets/Art/Tilesets içindeki karolarla otomatik döşenir (LevelBuilder kullanır).
     /// </summary>
     public static class KatanaSetup
     {
         const string Root = "Assets";
         const string PlaceholderDir = Root + "/Art/Placeholder";
-        const string ScenePath = Root + "/Scenes/Test/TestLevel.unity";
+        internal const string TilesetDir = Root + "/Art/Tilesets";
         const int PPU = 16;
 
         [MenuItem("Katana/1 - Katmanlari Kur")]
@@ -50,31 +50,22 @@ namespace KatanaGame.EditorTools
             layers.GetArrayElementAtIndex(index).stringValue = name;
         }
 
-        [MenuItem("Katana/2 - Test Sahnesi Olustur")]
-        public static void CreateTestScene() =>
-            BuildScene(ScenePath, PaintTestLevel, new Vector2(-8, 1), new[] { new Vector2(2, 1), new Vector2(6, 1), new Vector2(14, 1) });
-
-        [MenuItem("Katana/3 - Test Level 2 Olustur")]
-        public static void CreateTestLevel2() =>
-            BuildScene(Root + "/Scenes/Test/TestLevel2.unity", PaintTestLevel2, new Vector2(-28, 0.5f), new[]
-            {
-                new Vector2(-24, 0.5f), new Vector2(-20, 0.5f),                          // başlangıç: düz saldırı
-                new Vector2(1, 10.5f),                                                   // tek yönlü platform tepesi
-                new Vector2(25, 18.5f), new Vector2(28, 18.5f), new Vector2(31, 18.5f),  // dar koridor: atılan kesik
-                new Vector2(28, 0.5f), new Vector2(32, 0.5f),                            // çıkıntı altı oda (tavana kan)
-                new Vector2(52, 0.5f), new Vector2(54, 0.5f), new Vector2(56, 0.5f), new Vector2(58, 0.5f), // arena: ağır saldırı
-            });
-
-        static void BuildScene(string scenePath, System.Action<Tilemap, Tilemap, TileBase, TileBase> paint, Vector2 playerStart, Vector2[] enemies)
+        /// <summary>
+        /// Bir level sahnesi kurar ve kaydeder. paint: Ground'a katı karo (solid), OneWay'e platform karosu boyar.
+        /// Ground daha sonra tileset karolarıyla otomatik döşenir (kenar/köşe/orta karoları komşuluğa göre seçilir).
+        /// exitPos verilirse oraya bir LevelExit kapısı konur; oyuncu girince nextScene açılır.
+        /// </summary>
+        internal static bool BuildScene(string scenePath, System.Action<Tilemap, Tilemap, TileBase, TileBase> paint, Vector2 playerStart, Vector2[] enemies,
+            Vector2? exitPos = null, string nextScene = null)
         {
             SetupLayers();
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return false;
 
             // Önce sahne: NewScene önceden yüklenen asset'leri bellekten atar (tile null olur, zemin boş kalırdı)
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             Directory.CreateDirectory(PlaceholderDir);
-            Directory.CreateDirectory(Root + "/Scenes/Test");
+            Directory.CreateDirectory(Path.GetDirectoryName(scenePath));
 
             // --- geçici sanat
             var solidSprite = MakeSprite("Tile_Solid", 16, 16, false, (x, y) =>
@@ -84,6 +75,7 @@ namespace KatanaGame.EditorTools
                 y >= 12 ? (y == 15 ? new Color32(200, 170, 120, 255) : new Color32(150, 120, 80, 255)) : new Color32(0, 0, 0, 0));
             MakeSprite("Placeholder_Player", 10, 24, true, (x, y) => y > 18 ? new Color32(240, 210, 190, 255) : new Color32(60, 70, 120, 255));
             MakeSprite("Placeholder_Enemy", 12, 24, true, (x, y) => new Color32(200, 60, 70, 255));
+            MakeSprite("Placeholder_Exit", 14, 28, true, ExitPixel);
             AssetDatabase.Refresh();
             solidSprite = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderDir + "/Tile_Solid.png");
             oneWaySprite = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderDir + "/Tile_OneWay.png");
@@ -124,12 +116,23 @@ namespace KatanaGame.EditorTools
             var decoFront = MakeTilemap(grid, "Deco_Front", null, 50, false, false);
 
             paint(ground, oneWay, solidTile, oneWayTile);
+
+            // Zemini tileset karolarıyla döşe (yalnızca çarpışmalı Ground katmanı)
+            var sheet = LoadSheetTiles(TilesetDir);
+            if (sheet.Count == 0) Debug.LogError("[Katana] " + TilesetDir + " içinde tile yok, zemin gri geçici karolarla kaldı.");
+            else
+            {
+                EnsureGridColliders(sheet.Values);
+                Retile(ground, new TileBase[] { solidTile }, sheet);
+            }
+
             foreach (var tm in new[] { ground, oneWay })
             {
+                tm.CompressBounds();
                 tm.GetComponent<TilemapCollider2D>().ProcessTilemapChanges();
                 tm.GetComponent<CompositeCollider2D>().GenerateGeometry();
             }
-            if (ground.GetComponent<CompositeCollider2D>().pathCount == 0) Debug.LogError("[Katana] Zemin çarpışması boş kaldı.");
+            if (ground.GetComponent<CompositeCollider2D>().pathCount == 0) Debug.LogError("[Katana] Zemin çarpışması boş kaldı: " + scenePath);
 
             // Oyuncu
             var player = new GameObject("Player") { layer = LayerMask.NameToLayer(GameLayers.Player) };
@@ -167,15 +170,54 @@ namespace KatanaGame.EditorTools
                 e.AddComponent<EnemyDummy>();
             }
 
+            // Çıkış kapısı
+            if (exitPos.HasValue)
+            {
+                var exit = new GameObject("LevelExit");
+                exit.transform.position = exitPos.Value;
+                var xsr = exit.AddComponent<SpriteRenderer>();
+                xsr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderDir + "/Placeholder_Exit.png");
+                xsr.sortingOrder = 5;
+                var trigger = exit.AddComponent<BoxCollider2D>();
+                trigger.isTrigger = true;
+                trigger.size = new Vector2(1f, 1.75f);
+                trigger.offset = new Vector2(0f, 0.875f);
+                exit.AddComponent<LevelExit>().nextScene = nextScene;
+            }
+
             new GameObject("BloodSystem").AddComponent<BloodSystem>();
             new GameObject("RewindScreenEffect").AddComponent<RewindScreenEffect>();
             new GameObject("HUD").AddComponent<HUD>();
             new GameObject("Crosshair").AddComponent<Crosshair>();
 
             EditorSceneManager.SaveScene(scene, scenePath);
-            AddSceneToBuild(scenePath);
             Selection.activeGameObject = player;
-            Debug.Log("[Katana] Test sahnesi hazır: " + scenePath + "  (Play'e bas)");
+            Debug.Log($"[Katana] Level hazır: {scenePath} (Ground: {ground.GetUsedTilesCount()} karo türü, çıkış -> {nextScene ?? "yok"})");
+            return true;
+        }
+
+        // Çıkış kapısı: ay sarısı çerçeve, koyu iç, ortada parlak şerit
+        static Color32 ExitPixel(int x, int y)
+        {
+            const int w = 14, h = 28;
+            bool frame = x <= 1 || x >= w - 2 || y >= h - 2;
+            if (frame) return new Color32(230, 217, 160, 255);
+            if (x == w / 2 || x == w / 2 - 1) return new Color32(255, 209, 77, 200);
+            return new Color32(30, 22, 45, 255);
+        }
+
+        /// <summary>Tileset karolarının çarpışması tam kare olsun (sprite şekline bağlı kalmasın).</summary>
+        static void EnsureGridColliders(System.Collections.Generic.IEnumerable<TileBase> tiles)
+        {
+            bool changed = false;
+            foreach (var t in tiles)
+                if (t is Tile tile && tile.colliderType != Tile.ColliderType.Grid)
+                {
+                    tile.colliderType = Tile.ColliderType.Grid;
+                    EditorUtility.SetDirty(tile);
+                    changed = true;
+                }
+            if (changed) AssetDatabase.SaveAssets();
         }
 
         [MenuItem("Katana/Gecici Karolari Temizle")]
@@ -325,54 +367,6 @@ namespace KatanaGame.EditorTools
             return tm;
         }
 
-        static void PaintTestLevel(Tilemap ground, Tilemap oneWay, TileBase solid, TileBase plat)
-        {
-            void Box(int x0, int y0, int x1, int y1) { for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) ground.SetTile(new Vector3Int(x, y, 0), solid); }
-
-            Box(-20, -4, 40, -1);      // zemin
-            Box(-22, -4, -21, 20);     // sol duvar
-            Box(41, -4, 42, 20);       // sağ duvar
-            Box(9, 0, 10, 10);         // duvar zıplaması için iki uzun duvar
-            Box(17, 3, 18, 14);
-            Box(24, 0, 30, 1);         // basamak
-            Box(28, 2, 30, 4);
-            Box(-6, 8, 4, 8);          // tavan (kan yapışsın diye)
-
-            for (int x = -16; x <= -11; x++) oneWay.SetTile(new Vector3Int(x, 2, 0), plat);
-            for (int x = -10; x <= -5; x++) oneWay.SetTile(new Vector3Int(x, 5, 0), plat);
-            for (int x = 32; x <= 38; x++) oneWay.SetTile(new Vector3Int(x, 4, 0), plat);
-        }
-
-        // Soldan sağa parkur: çukur (duvar zıplama) > platform merdiveni > baca (duvar tırmanma) >
-        // dar koridor (atılan kesik) > çıkıntı altı oda > geniş boşluk (double jump + dash, düşersen R) > arena
-        static void PaintTestLevel2(Tilemap ground, Tilemap oneWay, TileBase solid, TileBase plat)
-        {
-            void Box(int x0, int y0, int x1, int y1) { for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) ground.SetTile(new Vector3Int(x, y, 0), solid); }
-            void Plat(int x0, int x1, int y) { for (int x = x0; x <= x1; x++) oneWay.SetTile(new Vector3Int(x, y, 0), plat); }
-
-            Box(-34, -24, -33, 30);    // sol sınır
-            Box(65, -24, 66, 30);      // sağ sınır
-
-            Box(-32, -14, -11, -1);    // A: başlangıç zemini
-            Box(-10, -14, -5, -13);    // çukur 1 tabanı (6 geniş, 12 derin: duvar zıplamayla çık)
-            Box(-4, -14, 11, -1);      // B: zemin
-            Plat(-2, 2, 3);            // platform merdiveni
-            Plat(4, 8, 6);
-            Plat(-1, 3, 9);
-
-            Box(12, -14, 13, 15);      // baca sol duvarı
-            Box(14, -14, 17, -1);      // baca tabanı
-            Box(18, -14, 19, 16);      // baca sağ duvarı (4 geniş, tırman)
-            Box(18, 15, 36, 17);       // üst çıkıntı (alttaki odanın tavanı)
-            Box(22, 22, 36, 23);       // koridor tavanı
-
-            Box(20, -14, 41, -1);      // C: çıkıntı altı oda
-            Box(20, -24, 41, -15);
-            Box(42, -24, 48, -23);     // çukur 2 tabanı (7 geniş, 22 derin)
-            Box(49, -24, 64, -1);      // D: arena
-            Plat(52, 58, 4);
-        }
-
         internal delegate Color32 PixelFn(int x, int y);
 
         internal static Sprite MakeSprite(string name, int w, int h, bool pivotBottom, PixelFn fn, string folder = PlaceholderDir, Vector4 border = default)
@@ -417,20 +411,6 @@ namespace KatanaGame.EditorTools
             EditorUtility.SetDirty(tile);
             AssetDatabase.SaveAssets();
             return tile;
-        }
-
-        static void AddSceneToBuild(string path)
-        {
-            var list = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            list.RemoveAll(s => s.path == path);
-            list.Insert(0, new EditorBuildSettingsScene(path, true));
-            EditorBuildSettings.scenes = list.ToArray();
-        }
-
-        // Batch mode'dan çalıştırmak için
-        public static void CreateTestSceneBatch()
-        {
-            CreateTestScene();
         }
     }
 }

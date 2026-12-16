@@ -133,7 +133,7 @@ namespace KatanaGame.EditorTools
             about.gameObject.SetActive(false);
 
             // Play'in açacağı sahne
-            string level = FindScene("Game") ?? FindScene("TestLevel2");
+            string level = FindScene("Level01");
             menu.playScene = level != null ? System.IO.Path.GetFileNameWithoutExtension(level) : "";
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -352,7 +352,7 @@ namespace KatanaGame.EditorTools
         {
             var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             list.RemoveAll(s => s.path == ScenePath || s.path == level);
-            // Sıra: 0 Splash (varsa) · 1 MainMenu · 2 Game
+            // Sıra: 0 Splash (varsa) · 1 MainMenu · 2 Level01
             int first = list.Count > 0 && list[0].path.EndsWith("/Splash.unity") ? 1 : 0;
             if (level != null) list.Insert(first, new EditorBuildSettingsScene(level, true));
             list.Insert(first, new EditorBuildSettingsScene(ScenePath, true));

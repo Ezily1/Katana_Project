@@ -60,13 +60,13 @@ All gameplay keys can be rebound in **Settings > Controls** and are saved.
 
 ```
 Assets/
-  Scenes/        Splash, MainMenu, Game  (Test/ : TestLevel, TestLevel2 for prototyping)
+  Scenes/        Splash, MainMenu, Level01, Level02, Level03
   Scripts/
-    Core/        Damage, CameraFollow, HitStop, BloodSystem, GameSettings, ...
+    Core/        Damage, CameraFollow, HitStop, BloodSystem, GameSettings, LevelExit, ...
     Player/      PlayerController, PlayerInputReader, PlayerGun, TimeRewind
     Combat/      Projectile, EnemyDummy
     UI/          MainMenu, HUD, UIJuice, TitleBreathe, PanelAnimator, SplashScreen, ...
-    Editor/      KatanaSetup, MainMenuBuilder, SplashBuilder, PixelFontBuilder
+    Editor/      KatanaSetup, LevelBuilder, MainMenuBuilder, SplashBuilder, PixelFontBuilder
   Art/
     UI/          UI_Button.png, UI_Panel.png, UI_Slider_*.png, UI_Background_Menu.png
     Tilesets/    Tileset_First.png + Tile_First_*.asset
@@ -81,7 +81,8 @@ Assets/
   Plugins/       DOTween (Demigiant), left where it installs itself
 ```
 
-- **Scenes in Build order:** 0 Splash · 1 MainMenu · 2 Game
+- **Scenes in Build order:** 0 Splash · 1 MainMenu · 2 Level01 · 3 Level02 · 4 Level03
+- **Levels:** Play opens Level01. A glowing door at the end of each level opens the next one (Level01 → Level02 → Level03 → Main Menu). Level01 teaches running, jumping and double jump; Level02 is a climb up a chimney of one-way platforms and a corridor on top; Level03 has a low corridor (dash slash) and an arena. Every level is closed by walls and a ceiling, and every pit has a floor. The levels are generated with **Katana > Levelleri Olustur (Level01-03)**, which paints the ground with the `Tile_First_*` tiles.
 - **Naming:** PascalCase, no spaces, no Turkish characters (e.g. `UI_Button_Play.png`, `PauseMenu.cs`). One class per script, file name = class name.
 - The Splash scene is generated with **Katana > Splash Sahnesi Olustur** and the main menu with **Katana > Ana Menu Olustur**.
 
@@ -90,7 +91,7 @@ Assets/
 | # | Screen | What's on it | Goes to | Status |
 |---|---|---|---|---|
 | 1 | Splash | KATANA logo (scales + fades in), loading bar (Filled, Horizontal), fade out | Main Menu (auto) | Done |
-| 2 | Main Menu | Breathing title, Play, Settings, About, Quit | Game, Settings | Done |
+| 2 | Main Menu | Breathing title, Play, Settings, About, Quit | Level01, Settings | Done |
 | 3 | Settings | Tabs: Controls (resolution, brightness, key rebinding), Audio (master / SFX / music sliders), Language (English / Türkçe), Back. Opens with pop + fade, closes faster | Main Menu / Pause | Done |
 | 4 | Game HUD | Health pips, ammo pips, reload bar, rewind icon, Pause button | Pause, Game Over / Win | In Unity |
 | 5 | Pause | Resume, Settings, Main Menu | Game, Settings, Main Menu | Planned |

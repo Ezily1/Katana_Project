@@ -23,7 +23,7 @@ namespace KatanaGame
         }
 
         [Tooltip("Play'e basınca açılacak sahne (Build Profiles > Scene List'te olmalı).")]
-        public string playScene = "Game";
+        public string playScene = "Level01";
 
         [Header("Paneller")]
         public GameObject mainPanel;

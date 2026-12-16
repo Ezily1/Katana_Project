@@ -6732,7 +6732,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69d905c86c4c8dc47a5533084787ca06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KatanaGame.MainMenu
-  playScene: Game
+  playScene: Level01
   mainPanel: {fileID: 2082157919}
   settingsPanel: {fileID: 1881114101}
   aboutPanel: {fileID: 2066085773}

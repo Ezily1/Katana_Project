@@ -8,14 +8,16 @@ ayrıca **elle çizmen gereken her şeyin listesini** anlatıyor.
 ## 1. Hızlı başlangıç
 
 1. Unity'de projeyi aç.
-2. `Assets/Scenes/Test/TestLevel.unity` sahnesini aç ve **Play**'e bas.
+2. `Assets/Scenes/Splash.unity` sahnesini aç ve **Play**'e bas. Ana menüde **Play** seni Level01'e götürür.
 3. Game penceresinde çözünürlüğü **1920x1080** (ya da 16:9) yap.
 
-Sahnede geçici (düz renkli) karolar, oyuncu, 3 antrenman mankeni, kan sistemi, HUD ve nişangah var.
-Çizimlerin hazır oldukça geçici olanların yerine kendi çizimlerini koyacaksın.
+3 level var: **Level01 → Level02 → Level03 → Ana menü**. Her levelin sonundaki parlayan kapıya girince
+sonraki level açılır. Zemin `Tile_First_*` karolarıyla döşeli; sahnede oyuncu, antrenman mankenleri, kan sistemi,
+HUD ve nişangah var. Bütün leveller duvar ve tavanla kapalı, her çukurun tabanı var (dipsiz düşüş yok).
 
-> Menü **Katana > 2 - Test Sahnesi Olustur** sahneyi sıfırdan yeniden kurar ve `TestLevel.unity` dosyasının
-> **üzerine yazar**. Kendi bölümünü yapmaya başlamadan önce sahneyi `Save As` ile başka bir isimle kaydet.
+> Menü **Katana > Levelleri Olustur (Level01-03)** üç leveli sıfırdan yeniden kurar ve `Level01-03.unity`
+> dosyalarının **üzerine yazar**. Bir leveli elle düzenlemeye başlamadan önce `Save As` ile başka bir isimle kaydet
+> ya da çizimi `Assets/Scripts/Editor/LevelBuilder.cs` içinde değiştir.
 
 ### Kontroller
 
@@ -39,12 +41,12 @@ Tuşları ana menüde **Settings > Controls** sekmesinden değiştirebilirsin (k
 
 ```
 Assets/
-  Scenes/               Splash, MainMenu, Game (Test/: TestLevel, TestLevel2)
+  Scenes/               Splash, MainMenu, Level01, Level02, Level03
   Scripts/Core/         Damage, CameraFollow, HitStop, SpriteFX, BloodSystem, RewindScreenEffect, ParallaxLayer, Placeholder
   Scripts/Player/       PlayerController, PlayerInputReader, PlayerGun, TimeRewind
   Scripts/Combat/       Projectile, EnemyDummy
   Scripts/UI/           HUD, Crosshair, MainMenu, UIJuice, TitleBreathe, SplashScreen
-  Scripts/Editor/       KatanaSetup, MainMenuBuilder, SplashBuilder (Katana menüsü)
+  Scripts/Editor/       KatanaSetup, LevelBuilder, MainMenuBuilder, SplashBuilder (Katana menüsü)
   Art/UI/               UI_ ile başlayan arayüz sprite'ları
   Art/Placeholder/      geçici karolar ve sprite'lar (çizimlerin gelince silinebilir)
   Fonts/                PixelFont, PixelFontSmall
