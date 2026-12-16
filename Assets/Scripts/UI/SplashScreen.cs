@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace KatanaGame
 {
     /// <summary>
-    /// Splash / yükleme ekranı: logo belirir, yükleme çubuğu dolar, çubuk ve logo punch yapar,
+    /// Splash / yükleme ekranı: logo büyüyerek ve belirerek gelir, yükleme çubuğu dolar, çubuk ve logo punch yapar,
     /// sonra ana menü açılır. Referanslar "Katana > Splash Sahnesi Olustur" ile otomatik bağlanır.
     /// </summary>
     public class SplashScreen : MonoBehaviour
@@ -29,11 +29,15 @@ namespace KatanaGame
         {
             Time.timeScale = 1f;
             loadingFill.fillAmount = 0f;
-            logo.localScale = Vector3.zero;
+            logo.localScale = Vector3.one * 0.3f;
+            var logoGroup = logo.GetComponent<CanvasGroup>();
+            if (logoGroup == null) logoGroup = logo.gameObject.AddComponent<CanvasGroup>();
+            logoGroup.alpha = 0f;
             if (fadeGroup != null) fadeGroup.alpha = 1f;
 
             DOTween.Sequence()
                 .Append(logo.DOScale(1f, logoInDuration).SetEase(Ease.OutBack))
+                .Join(logoGroup.DOFade(1f, logoInDuration))
                 .Append(DOTween.To(() => loadingFill.fillAmount, v => loadingFill.fillAmount = v, 1f, fillDuration).SetEase(Ease.InOutQuad))
                 .Append(loadingBar.DOPunchScale(Vector3.one * 0.15f, 0.3f, 8, 0.8f))
                 .Join(logo.DOPunchScale(Vector3.one * 0.2f, 0.3f, 8, 0.8f))
@@ -45,6 +49,6 @@ namespace KatanaGame
 
         Tween FadeOut() => fadeGroup == null
             ? DOVirtual.DelayedCall(0f, () => { })
-            : DOTween.To(() => fadeGroup.alpha, a => fadeGroup.alpha = a, 0f, fadeOutDuration);
+            : fadeGroup.DOFade(0f, fadeOutDuration);
     }
 }

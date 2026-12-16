@@ -275,18 +275,17 @@ namespace KatanaGame.EditorTools
         {
             var img = Img(parent, name, x, y, w, h, color);
             img.raycastTarget = color.a > 0f;
-            if (pop)
+            var rt = img.rectTransform;
+            rt.pivot = new Vector2(0.5f, 0.5f); // ortadan büyüsün
+            rt.anchoredPosition = new Vector2(x + w / 2f, -(y + h / 2f));
+            if (pop) // çerçeveli pencere (Settings, About)
             {
-                var rt = img.rectTransform;
-                rt.pivot = new Vector2(0.5f, 0.5f); // ortadan büyüsün
-                rt.anchoredPosition = new Vector2(x + w / 2f, -(y + h / 2f));
                 img.sprite = sprPanel;
                 img.type = Image.Type.Sliced;
                 img.color = Color.white;
-                var juice = img.gameObject.AddComponent<UIJuice>();
-                juice.popOnEnable = true;
-                juice.reactToPointer = false; // pencere sabit dursun, sadece açılırken pop
             }
+            img.gameObject.AddComponent<CanvasGroup>();
+            img.gameObject.AddComponent<PanelAnimator>(); // açılış: pop + fade, kapanış: daha hızlı küçül + kaybol
             return img.rectTransform;
         }
 
@@ -353,8 +352,10 @@ namespace KatanaGame.EditorTools
         {
             var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             list.RemoveAll(s => s.path == ScenePath || s.path == level);
-            if (level != null) list.Insert(0, new EditorBuildSettingsScene(level, true));
-            list.Insert(0, new EditorBuildSettingsScene(ScenePath, true)); // menü ilk açılan sahne
+            // Sıra: 0 Splash (varsa) · 1 MainMenu · 2 Game
+            int first = list.Count > 0 && list[0].path.EndsWith("/Splash.unity") ? 1 : 0;
+            if (level != null) list.Insert(first, new EditorBuildSettingsScene(level, true));
+            list.Insert(first, new EditorBuildSettingsScene(ScenePath, true));
             EditorBuildSettings.scenes = list.ToArray();
         }
     }

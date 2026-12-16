@@ -59,6 +59,7 @@ namespace KatanaGame.EditorTools
             logoText.color = Color.white;
             logoText.raycastTarget = false;
             logoText.text = "KATANA";
+            logo.gameObject.AddComponent<CanvasGroup>(); // logonun fade-in'i için
 
             var bar = Rect(screen, "LoadingBar", new Vector2(0, -40), new Vector2(160, 6));
             var track = bar.gameObject.AddComponent<Image>();

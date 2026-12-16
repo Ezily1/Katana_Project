@@ -65,7 +65,7 @@ Assets/
     Core/        Damage, CameraFollow, HitStop, BloodSystem, GameSettings, ...
     Player/      PlayerController, PlayerInputReader, PlayerGun, TimeRewind
     Combat/      Projectile, EnemyDummy
-    UI/          MainMenu, HUD, UIJuice, TitleBreathe, SplashScreen, ...
+    UI/          MainMenu, HUD, UIJuice, TitleBreathe, PanelAnimator, SplashScreen, ...
     Editor/      KatanaSetup, MainMenuBuilder, SplashBuilder, PixelFontBuilder
   Art/
     UI/          UI_Button.png, UI_Panel.png, UI_Slider_*.png, UI_Background_Menu.png
@@ -89,9 +89,9 @@ Assets/
 
 | # | Screen | What's on it | Goes to | Status |
 |---|---|---|---|---|
-| 1 | Splash | KATANA logo, loading bar | Main Menu (auto) | In Unity |
-| 2 | Main Menu | Breathing title, Play, Settings, About, Quit | Game, Settings | In Unity |
-| 3 | Settings | Tabs: Controls (resolution, brightness, key rebinding), Audio (master / SFX / music sliders), Language (English / Türkçe), Back | Main Menu / Pause | In Unity |
+| 1 | Splash | KATANA logo (scales + fades in), loading bar (Filled, Horizontal), fade out | Main Menu (auto) | Done |
+| 2 | Main Menu | Breathing title, Play, Settings, About, Quit | Game, Settings | Done |
+| 3 | Settings | Tabs: Controls (resolution, brightness, key rebinding), Audio (master / SFX / music sliders), Language (English / Türkçe), Back. Opens with pop + fade, closes faster | Main Menu / Pause | Done |
 | 4 | Game HUD | Health pips, ammo pips, reload bar, rewind icon, Pause button | Pause, Game Over / Win | In Unity |
 | 5 | Pause | Resume, Settings, Main Menu | Game, Settings, Main Menu | Planned |
 | 6 | Game Over / Win | Result (DEAD / LEVEL CLEAR), time, kills, Rewind / Restart, Main Menu | Game, Main Menu | Planned |
@@ -105,11 +105,14 @@ Status: Planned / Wireframed / In Unity / Done
 | 1 | Main Menu buttons | Punch scale | Click | `DOPunchScale` | Done |
 | 2 | Main Menu buttons | Grow on hover, squash on press | Pointer enter / down | `DOScale` + `Ease.OutBack` | Done |
 | 3 | Title | Breathing | Always (loop) | `DOScale` + `SetLoops(-1, Yoyo)` | Done |
-| 4 | Settings / About panels | Pop in | Panel opens | `DOScale` + `Ease.OutBack` | Done |
-| 5 | Splash bar | Fill, then punch | Scene start | `DOTween.To` (fillAmount), `DOPunchScale` | In Unity |
-| 6 | Splash | Fade out to the menu | Loading done | `DOTween.To` (CanvasGroup alpha) | In Unity |
-| 7 | HUD health / ammo pips | Pop | Value changes | `DOPunchScale` | Planned |
-| 8 | Game Over panel | Scale in + fade | Game ends | `DOScale`, `DOFade` | Planned |
+| 4 | Settings / About panels | Pop + fade in | Panel opens | `DOScale` + `Ease.OutBack`, `DOFade` (CanvasGroup) | Done |
+| 5 | Settings / About panels | Shrink + fade out (faster than opening) | Back / ESC | `DOScale` + `Ease.InQuad`, `DOFade` | Done |
+| 6 | Main Menu panel | Fades and pops back in after a panel closes | Back / ESC | `DOScale`, `DOFade` | Done |
+| 7 | Splash logo | Scale up + fade in | Scene start | `DOScale` + `Ease.OutBack`, `DOFade` | Done |
+| 8 | Splash bar | Fill, then punch (bar and logo) | Logo in / bar full | `DOTween.To` (fillAmount), `DOPunchScale` | Done |
+| 9 | Splash | Fade out, then open the Main Menu | Loading done | `DOFade` (CanvasGroup) | Done |
+| 10 | HUD health / ammo pips | Pop | Value changes | `DOPunchScale` | Planned |
+| 11 | Game Over panel | Scale in + fade | Game ends | `DOScale`, `DOFade` | Planned |
 
 ## 9. Playtest
 
@@ -122,7 +125,7 @@ Status: Planned / Wireframed / In Unity / Done
 
 ## 10. AI Use
 
-- **Claude (Anthropic):** helped reorganise the project folders and file names, write the DOTween juice scripts (`UIJuice`, `TitleBreathe`, `SplashScreen`, `SplashBuilder`) and draft this README.
+- **Claude (Anthropic):** helped reorganise the project folders and file names, write the DOTween juice scripts (`UIJuice`, `TitleBreathe`, `PanelAnimator`, `SplashScreen`, `SplashBuilder`) and draft this README.
 - _[Add any other AI tools you used and what for.]_
 
 ## 11. Credits & Licences

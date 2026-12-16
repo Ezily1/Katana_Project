@@ -114,7 +114,7 @@ namespace KatanaGame
             englishButton.onClick.AddListener(() => GameSettings.Language = "en");
             turkishButton.onClick.AddListener(() => GameSettings.Language = "tr");
 
-            Show(mainPanel);
+            ShowInstant(mainPanel);
         }
 
         void OnEnable() { GameSettings.Changed += Refresh; Refresh(); }
@@ -128,12 +128,42 @@ namespace KatanaGame
             s.onValueChanged.AddListener(v => set(v));
         }
 
+        GameObject current;
+
+        /// <summary>Açık paneli hızlıca kapatır, sonra yenisini pop + fade ile açar.</summary>
         void Show(GameObject panel)
         {
             waiting = null;
-            mainPanel.SetActive(panel == mainPanel);
-            settingsPanel.SetActive(panel == settingsPanel);
-            aboutPanel.SetActive(panel == aboutPanel);
+            if (panel == current) return;
+            var previous = current;
+            current = panel;
+            if (previous == null) { Open(panel); return; }
+            Close(previous, () => { if (current == panel) Open(panel); });
+        }
+
+        void ShowInstant(GameObject panel)
+        {
+            current = panel;
+            foreach (var p in new[] { mainPanel, settingsPanel, aboutPanel })
+            {
+                var anim = p.GetComponent<PanelAnimator>();
+                if (anim != null) anim.SetVisibleInstant(p == panel);
+                else p.SetActive(p == panel);
+            }
+        }
+
+        static void Open(GameObject panel)
+        {
+            var anim = panel.GetComponent<PanelAnimator>();
+            if (anim != null) anim.Show();
+            else panel.SetActive(true);
+        }
+
+        static void Close(GameObject panel, Action onClosed)
+        {
+            var anim = panel.GetComponent<PanelAnimator>();
+            if (anim != null) anim.Hide(onClosed);
+            else { panel.SetActive(false); onClosed(); }
         }
 
         void SelectTab(int index)
@@ -183,7 +213,7 @@ namespace KatanaGame
                 return;
             }
 
-            if (esc && !mainPanel.activeSelf) Show(mainPanel);
+            if (esc && current != mainPanel) Show(mainPanel);
         }
 
         void Refresh()
