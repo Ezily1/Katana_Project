@@ -59,7 +59,10 @@ namespace KatanaGame.EditorTools
 
             // ---- ana panel
             var main = Panel(screen, "MainPanel", 0, 0, 384, 216, Color.clear, false);
-            Txt(main, "Title", 0, 34, 384, 40, null, "KATANA", 30, TextAnchor.MiddleCenter);
+            var title = Txt(main, "Title", 0, 34, 384, 40, null, "KATANA", 30, TextAnchor.MiddleCenter);
+            title.rectTransform.pivot = new Vector2(0.5f, 0.5f); // ortadan nefes alsın
+            title.rectTransform.anchoredPosition = new Vector2(192, -54);
+            title.gameObject.AddComponent<TitleBreathe>();
             menu.playButton = Btn(main, "PlayButton", 142, 100, 100, 18, "play", true);
             menu.settingsButton = Btn(main, "SettingsButton", 142, 122, 100, 18, "settings", true);
             menu.aboutButton = Btn(main, "AboutButton", 142, 144, 100, 18, "about", true);
