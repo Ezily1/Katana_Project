@@ -8,7 +8,7 @@ ayrıca **elle çizmen gereken her şeyin listesini** anlatıyor.
 ## 1. Hızlı başlangıç
 
 1. Unity'de projeyi aç.
-2. `Assets/_Game/Scenes/TestLevel.unity` sahnesini aç ve **Play**'e bas.
+2. `Assets/Scenes/Test/TestLevel.unity` sahnesini aç ve **Play**'e bas.
 3. Game penceresinde çözünürlüğü **1920x1080** (ya da 16:9) yap.
 
 Sahnede geçici (düz renkli) karolar, oyuncu, 3 antrenman mankeni, kan sistemi, HUD ve nişangah var.
@@ -38,14 +38,17 @@ Tuşları ana menüde **Settings > Controls** sekmesinden değiştirebilirsin (k
 ### Dosya yapısı
 
 ```
-Assets/_Game/
-  Scripts/Core/     Damage, CameraFollow, HitStop, SpriteFX, BloodSystem, RewindScreenEffect, ParallaxLayer, Placeholder
-  Scripts/Player/   PlayerController, PlayerInputReader, PlayerGun, TimeRewind
-  Scripts/Combat/   Projectile, EnemyDummy
-  Scripts/UI/       HUD, Crosshair
-  Editor/           KatanaSetup (Katana menüsü)
-  Art/Placeholder/  geçici karolar ve sprite'lar (çizimlerin gelince silinebilir)
-  Scenes/           TestLevel
+Assets/
+  Scenes/               Splash, MainMenu, Game (Test/: TestLevel, TestLevel2)
+  Scripts/Core/         Damage, CameraFollow, HitStop, SpriteFX, BloodSystem, RewindScreenEffect, ParallaxLayer, Placeholder
+  Scripts/Player/       PlayerController, PlayerInputReader, PlayerGun, TimeRewind
+  Scripts/Combat/       Projectile, EnemyDummy
+  Scripts/UI/           HUD, Crosshair, MainMenu, UIJuice, TitleBreathe, SplashScreen
+  Scripts/Editor/       KatanaSetup, MainMenuBuilder, SplashBuilder (Katana menüsü)
+  Art/UI/               UI_ ile başlayan arayüz sprite'ları
+  Art/Placeholder/      geçici karolar ve sprite'lar (çizimlerin gelince silinebilir)
+  Fonts/                PixelFont, PixelFontSmall
+  Prefabs/, Audio/
 ```
 
 ### Hareket hissini ayarlamak
@@ -116,7 +119,7 @@ Ayrı sayfalar halinde çizmeni öneririm:
 ## 4. Tileset'i Unity'de kesme ve oyuna aktarma (adım adım)
 
 ### 4.1 Import ayarları
-1. PNG'yi `Assets/_Game/Art/Tilesets/` klasörüne sürükle (klasörü sen oluştur).
+1. PNG'yi `Assets/Art/Tilesets/` klasörüne sürükle (klasörü sen oluştur).
 2. Dosyayı seç, Inspector'da şunları ayarla:
    - **Texture Type:** Sprite (2D and UI)
    - **Sprite Mode:** Multiple
@@ -142,9 +145,9 @@ Ayrı sayfalar halinde çizmeni öneririm:
 ### 4.3 Tile Palette oluşturma
 1. **Window > 2D > Tile Palette**.
 2. **Create New Palette**: isim `Ground`, Grid: Rectangle, Cell Size: Automatic.
-   `Assets/_Game/Art/Palettes/` içine kaydet.
+   `Assets/Art/Palettes/` içine kaydet.
 3. Project penceresinden kestiğin **PNG'nin kendisini** palet penceresine sürükle.
-4. Unity tile asset'lerinin nereye kaydedileceğini sorar: `Assets/_Game/Art/Tiles/Ground/` seç.
+4. Unity tile asset'lerinin nereye kaydedileceğini sorar: `Assets/Art/Tilesets/Ground/` seç.
 5. Her tileset sayfası için ayrı palet yapabilirsin (Ground, Platforms, Deco).
 
 ### 4.4 Boyama: hangi Tilemap'e ne çizilir
