@@ -66,9 +66,10 @@ Assets/
     Player/      PlayerController, PlayerInputReader, PlayerGun, TimeRewind
     Combat/      Projectile, EnemyDummy
     UI/          MainMenu, HUD, UIJuice, TitleBreathe, PanelAnimator, SplashScreen, ...
-    Editor/      KatanaSetup, LevelBuilder, MainMenuBuilder, SplashBuilder, PixelFontBuilder
+    Editor/      KatanaSetup, LevelBuilder, PlayerAnimationBuilder, MainMenuBuilder, SplashBuilder, PixelFontBuilder
   Art/
     UI/          UI_Button.png, UI_Panel.png, UI_Slider_*.png, UI_Background_Menu.png
+    Characters/  Player/ Player_Idle.png, Player_Run.png, Player_Dash.png (80 × 40 frames) + clips + Player.controller
     Tilesets/    Tileset_First.png + Tile_First_*.asset
     Placeholder/ temporary tiles and sprites
     Palettes/    Tile palette
@@ -136,5 +137,6 @@ Status: Planned / Wireframed / In Unity / Done
 | DOTween | [Demigiant](https://dotween.demigiant.com) | Free version, [DOTween licence](https://dotween.demigiant.com/license.php) |
 | PixelFont, PixelFontSmall | Made for this project (`PixelFontBuilder`) | Own work |
 | UI sprites (`UI_Button`, `UI_Panel`, `UI_Slider_*`) | Made for this project (`MainMenuBuilder`) | Own work |
+| Player animations (`Player_Idle`, `Player_Run`, `Player_Dash`) | Drawn for this project in Aseprite | Own work |
 | Menu background (`UI_Background_Menu.png`) | _[add source]_ | _[add licence]_ |
 | Tileset (`Tileset_First.png`) | _[add source / own work]_ | _[add licence]_ |

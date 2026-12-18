@@ -79,7 +79,10 @@ namespace KatanaGame.EditorTools
             AssetDatabase.Refresh();
             solidSprite = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderDir + "/Tile_Solid.png");
             oneWaySprite = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderDir + "/Tile_OneWay.png");
-            var playerSprite = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderDir + "/Placeholder_Player.png");
+            // Oyuncu: Art/Characters/Player çizimleri varsa onlar, yoksa geçici kutu
+            var playerController = PlayerAnimationBuilder.Build();
+            var playerSprite = playerController != null ? PlayerAnimationBuilder.FirstIdleFrame() : null;
+            if (playerSprite == null) playerSprite = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderDir + "/Placeholder_Player.png");
             var enemySprite = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderDir + "/Placeholder_Enemy.png");
 
             var solidTile = MakeTile("Tile_Solid", solidSprite);
@@ -139,15 +142,17 @@ namespace KatanaGame.EditorTools
             player.transform.position = playerStart;
             var prb = player.AddComponent<Rigidbody2D>();
             var pcol = player.AddComponent<BoxCollider2D>();
-            pcol.size = new Vector2(0.6f, 1.45f);
-            pcol.offset = new Vector2(0f, 0.725f);
+            // Çizilen karakter ~37 px (2.3 karo) boyunda: kutu gövdeyi kaplar (12 x 34 px), geçici kutuda eski ölçü
+            Vector2 bodySize = playerController != null ? new Vector2(0.75f, 2.1f) : new Vector2(0.6f, 1.45f);
+            pcol.size = bodySize;
+            pcol.offset = new Vector2(0f, bodySize.y * 0.5f);
             pcol.edgeRadius = 0.02f;
             var visual = new GameObject("Visual");
             visual.transform.SetParent(player.transform, false);
             var psr = visual.AddComponent<SpriteRenderer>();
             psr.sprite = playerSprite;
             psr.sortingOrder = 20;
-            visual.AddComponent<Animator>();
+            visual.AddComponent<Animator>().runtimeAnimatorController = playerController;
             player.AddComponent<PlayerInputReader>();
             player.AddComponent<PlayerController>();
             player.AddComponent<PlayerGun>();
